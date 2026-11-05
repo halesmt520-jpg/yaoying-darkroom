@@ -16,6 +16,8 @@ struct RenderOptions: Codable, Equatable, Sendable {
     var film = "kodak_portra_400"
     var paper = "kodak_portra_endura"
     var filmExposure = 0.0
+    // Retain the original meter until the user selects another method.
+    var meter = "center_weighted"
     var printBrightness = 0.0
     var magenta = 0.0
     var yellow = 0.0
@@ -28,9 +30,13 @@ struct RenderOptions: Codable, Equatable, Sendable {
     var format = 36.0
 
     func delta(stock: Stock) -> [String: Any] {
+        var wireMeter = meter
+        if meter == "custom" { wireMeter = "center_weighted" }
         var result: [String: Any] = [
             "film_stock": film, "print_stock": paper,
             "exposure_compensation_ev": filmExposure,
+            "auto_exposure": meter != "custom",
+            "auto_exposure_method": wireMeter,
             // Enlarger exposure increases print density: invert for a brightness UI.
             "print_exposure": pow(2, -printBrightness),
             "m_filter_shift": magenta, "y_filter_shift": yellow,
@@ -44,7 +50,7 @@ struct RenderOptions: Codable, Equatable, Sendable {
             "input_color_space": "sRGB", "input_cctf_decoding": false,
             "output_color_space": "sRGB", "output_cctf_encoding": true,
             "preview_long_edge": 1600,
-            // Stable exports and comparisons; no random print glare in this first version.
+            // Glare is off by default; when enabled it is stochastic.
             "glare_active": glare > 0, "glare_amount": glare
         ]
         if stock.monochrome {

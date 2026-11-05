@@ -62,7 +62,7 @@ jobs:
             -derivedDataPath ios/cloud-simulator \
             -resultBundlePath ios/cloud-output/simulator-build.xcresult \
             CODE_SIGNING_ALLOWED=NO build-for-testing 2>&1 | tee ios/cloud-output/simulator-build.log
-      - name: Run bundle signing-preparation diagnostic
+      - name: Run focused simulator tests
         run: |
           set -euo pipefail
           device=$(xcrun simctl list devices available -j | python3 -c 'import sys,json; d=json.load(sys.stdin); print(next(x["udid"] for k,v in d["devices"].items() if "iOS" in k for x in v if "iPhone" in x["name"]))')
@@ -71,13 +71,15 @@ jobs:
             -derivedDataPath ios/cloud-simulator \
             -resultBundlePath ios/cloud-output/bundle-probe.xcresult \
             -only-testing:YaoYingTests/YaoYingTests/testCopiedAppBundleSupportsSigningPreparation \
+            -only-testing:YaoYingTests/YaoYingTests/testAdvancedFilmParametersAreSentToEngine \
+            -only-testing:YaoYingTests/YaoYingTests/testMeterSelectionCanDisableAutomaticExposure \
             CODE_SIGNING_ALLOWED=NO test 2>&1 | tee ios/cloud-output/bundle-probe.log
       - name: Record scope of cloud checks
         if: always()
         run: |
           mkdir -p ios/cloud-output
           cat > ios/cloud-output/READ-ME.txt <<'TEXT'
-          build-for-testing does not execute XCTest. The separate bundle diagnostic executes one non-rendering XCTest.
+          build-for-testing does not execute XCTest. The separate simulator step executes focused non-rendering XCTest cases.
           Metal device rendering, Photos permissions, export, memory and orientation are NOT validated here.
           YaoYing-unsigned.ipa is unsigned. It cannot be installed directly on an iPhone.
           Sign/install locally using your own account and a compatible tool, then perform the device checklist.

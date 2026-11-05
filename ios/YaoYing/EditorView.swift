@@ -21,7 +21,7 @@ struct EditorView: View {
             case .exposure: "sun.max"
             case .color: "slider.horizontal.3"
             case .texture: "sparkles"
-            case .format: "rectangle.ratio.3.to.2"
+            case .format: "aspectratio"
             }
         }
     }
@@ -175,7 +175,7 @@ struct EditorView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 17) {
                 HStack {
-                    Text(selectedSection.rawValue).font(.headline)
+                    Text(selectedSection.rawValue).font(.subheadline.weight(.semibold))
                     Spacer()
                     if !model.dimensions.isEmpty {
                         Text(model.dimensions).font(.caption2).foregroundStyle(.secondary)
@@ -196,6 +196,14 @@ struct EditorView: View {
                         }.pickerStyle(.menu)
                     }
                 case .exposure:
+                    Picker("测光方式", selection: $model.options.meter) {
+                        Text("原版默认").tag("center_weighted")
+                        Text("均衡测光").tag("balanced")
+                        Text("中央测光").tag("center")
+                        Text("保护高光").tag("protect_highlights")
+                        Text("保护阴影").tag("protect_shadows")
+                        Text("手动").tag("custom")
+                    }.pickerStyle(.menu)
                     control("胶片曝光", value: $model.options.filmExposure, range: -3...3, unit: " EV")
                     if model.film?.isSlide != true {
                         control("相纸亮度", value: $model.options.printBrightness, range: -2...2, unit: " EV")
@@ -246,7 +254,7 @@ struct EditorView: View {
                 Spacer()
                 Text(String(format: "%.2f", value.wrappedValue) + unit)
                     .monospacedDigit().foregroundStyle(.secondary)
-            }.font(.subheadline)
+            }.font(.caption)
             Slider(value: value, in: range)
         }
     }

@@ -92,6 +92,17 @@ final class YaoYingTests: XCTestCase {
         XCTAssertEqual(disabled["glare_active"] as? Bool, false)
     }
 
+    func testMeterSelectionCanDisableAutomaticExposure() throws {
+        var options = RenderOptions()
+        let stock = try stock(options.film)
+        XCTAssertEqual(options.delta(stock: stock)["auto_exposure_method"] as? String, "center_weighted")
+        options.meter = "protect_highlights"
+        XCTAssertEqual(options.delta(stock: stock)["auto_exposure_method"] as? String, "protect_highlights")
+        XCTAssertEqual(options.delta(stock: stock)["auto_exposure"] as? Bool, true)
+        options.meter = "custom"
+        XCTAssertEqual(options.delta(stock: stock)["auto_exposure"] as? Bool, false)
+    }
+
     func testSlideUsesScanPath() throws {
         let delta = RenderOptions().delta(stock: try stock("fujifilm_provia_100f"))
         XCTAssertEqual(delta["scan_film"] as? Bool, true)
