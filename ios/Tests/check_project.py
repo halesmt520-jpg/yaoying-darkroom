@@ -28,7 +28,7 @@ ET.parse(ROOT/'YaoYing.xcodeproj/xcshareddata/xcschemes/YaoYing.xcscheme')
 info = plistlib.loads((ROOT/'YaoYing/Info.plist').read_bytes())
 assert info['NSPhotoLibraryAddUsageDescription']
 assert 'NSPhotoLibraryUsageDescription' not in info
-assert info['CFBundleDisplayName'] == '耀映暗房'
+assert info['CFBundleDisplayName'] == 'YaoYing'  # AltServer app-ID registration requires ASCII
 
 stocks = json.loads((ROOT/'YaoYing/Resources/Stocks.json').read_text(encoding='utf-8'))
 by_id = {s['id']:s for s in stocks}
