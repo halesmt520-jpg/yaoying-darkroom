@@ -21,6 +21,10 @@ struct RenderOptions: Codable, Equatable, Sendable {
     var yellow = 0.0
     var grain = 0.0
     var halation = 1.0
+    var scatter = 1.0
+    var couplers = 1.0
+    var glare = 0.0
+    var preflash = 0.0
     var format = 36.0
 
     func delta(stock: Stock) -> [String: Any] {
@@ -32,13 +36,16 @@ struct RenderOptions: Codable, Equatable, Sendable {
             "m_filter_shift": magenta, "y_filter_shift": yellow,
             "grain_active": grain > 0, "grain_amount": grain,
             "halation_active": halation > 0, "halation_amount": halation,
+            "halation_scatter_amount": scatter,
+            "dir_couplers_active": couplers > 0, "dir_couplers_amount": couplers,
+            "preflash_exposure": preflash,
             "film_format_mm": format, "scan_film": stock.isSlide,
             "grain_sublayers_active": !stock.monochrome,
             "input_color_space": "sRGB", "input_cctf_decoding": false,
             "output_color_space": "sRGB", "output_cctf_encoding": true,
             "preview_long_edge": 1600,
             // Stable exports and comparisons; no random print glare in this first version.
-            "glare_active": false
+            "glare_active": glare > 0, "glare_amount": glare
         ]
         if stock.monochrome {
             result["m_filter_neutral"] = 0.0

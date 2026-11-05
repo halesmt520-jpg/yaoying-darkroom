@@ -10,25 +10,46 @@ struct EditorView: View {
     @State private var showAbout = false
     @State private var compare = false
     @State private var importing = false
+    @State private var selectedSection: EditingSection = .film
+
+    private enum EditingSection: String, CaseIterable, Identifiable {
+        case film = "胶片", exposure = "曝光", color = "色调", texture = "质感", format = "画幅"
+        var id: String { rawValue }
+        var symbol: String {
+            switch self {
+            case .film: "film"
+            case .exposure: "sun.max"
+            case .color: "slider.horizontal.3"
+            case .texture: "sparkles"
+            case .format: "rectangle.ratio.3.to.2"
+            }
+        }
+    }
     private let accent = Color(red: 0.89, green: 0.73, blue: 0.43)
 
     var body: some View {
         NavigationStack {
             GeometryReader { geometry in
-                ScrollView {
-                    VStack(spacing: 20) {
-                        canvas(height: min(geometry.size.height * 0.52, 520))
-                        if model.original != nil { controls }
-                        else {
-                            VStack(spacing: 10) {
-                                Text("让光穿过胶片").font(.title2.weight(.medium))
-                                Text("选择一张照片，配一卷胶片与一张相纸。")
-                                    .font(.subheadline).foregroundStyle(.secondary)
-                                Text("本地处理 · 不改变原片 · 首版最长边 2048 像素")
-                                    .font(.caption).foregroundStyle(.secondary)
-                            }.padding(.bottom, 20)
+                VStack(spacing: 0) {
+                    canvas
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .padding(.horizontal, 16)
+                        .padding(.top, 8)
+                        .padding(.bottom, 12)
+
+                    if model.original != nil {
+                        sectionBar
+                        controls
+                            .frame(height: min(max(geometry.size.height * 0.31, 190), 270))
+                    } else {
+                        VStack(spacing: 8) {
+                            Text("让光穿过胶片").font(.title3.weight(.medium))
+                            Text("从相册或文件选择一张照片，开始冲印。")
+                                .font(.subheadline).foregroundStyle(.secondary)
                         }
-                    }.padding(16)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 22)
+                    }
                 }
             }
             .background(Color(red: 0.055, green: 0.06, blue: 0.065))
@@ -95,65 +116,127 @@ struct EditorView: View {
         }
     }
 
-    private func canvas(height: CGFloat) -> some View {
-        VStack(spacing: 12) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 12).fill(Color.black.opacity(0.5))
-                if let image = compare ? model.original : (model.developed ?? model.original) {
-                    Image(uiImage: image).resizable().scaledToFit().padding(8)
-                } else {
-                    Image(systemName: "camera.aperture").font(.system(size: 70, weight: .ultraLight))
-                        .foregroundStyle(accent.opacity(0.5))
+    private var canvas: some View {
+        ZStack(alignment: .bottomTrailing) {
+            RoundedRectangle(cornerRadius: 12).fill(Color.black.opacity(0.5))
+            if let image = compare ? model.original : (model.developed ?? model.original) {
+                Image(uiImage: image).resizable().scaledToFit().padding(6)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                Image(systemName: "camera.aperture")
+                    .font(.system(size: 64, weight: .ultraLight))
+                    .foregroundStyle(accent.opacity(0.5))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            if model.original != nil {
+                Button { compare.toggle() } label: {
+                    Text(compare ? "返回效果" : "原图")
+                        .font(.caption.weight(.medium))
+                        .padding(.horizontal, 12).padding(.vertical, 8)
+                        .background(.black.opacity(0.65), in: Capsule())
                 }
-                if model.busy || importing || model.exporting {
-                    ProgressView(model.exporting ? "正在保存" : (importing ? "读取照片" : "正在冲印"))
-                        .padding(16).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
-                }
-            }.frame(height: height)
-            HStack {
-                Text(model.dimensions.isEmpty ? "光谱胶片与相纸模拟" : model.dimensions)
-                    .font(.caption2).foregroundStyle(.secondary)
-                Spacer()
-                Toggle("原图", isOn: $compare).toggleStyle(.button).font(.caption)
-                    .disabled(model.original == nil)
+                .accessibilityLabel(compare ? "返回冲印效果" : "查看原图")
+                .padding(12)
+            }
+            if model.busy || importing || model.exporting {
+                ProgressView(model.exporting ? "正在保存" : (importing ? "读取照片" : "正在冲印"))
+                    .padding(14).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        .clipped()
+        .accessibilityElement(children: .contain)
+    }
+
+    private var sectionBar: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(EditingSection.allCases) { section in
+                    Button { selectedSection = section } label: {
+                        VStack(spacing: 5) {
+                            Image(systemName: section.symbol).font(.system(size: 16, weight: .medium))
+                            Text(section.rawValue).font(.caption2.weight(.medium))
+                        }
+                        .frame(minWidth: 58, minHeight: 48)
+                        .foregroundStyle(selectedSection == section ? accent : Color.secondary)
+                        .background(selectedSection == section ? accent.opacity(0.12) : Color.clear,
+                                    in: RoundedRectangle(cornerRadius: 10))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(selectedSection == section ? .isSelected : [])
+                }
+            }.padding(.horizontal, 16)
+        }
+        .padding(.vertical, 7)
+        .background(Color.white.opacity(0.025))
     }
 
     private var controls: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Text("FILM / 胶片").font(.caption.monospaced()).foregroundStyle(accent)
-            Picker("胶片", selection: Binding(get: { model.options.film }, set: { model.chooseFilm($0) })) {
-                ForEach(model.films) { Text($0.name).tag($0.id) }
-            }.pickerStyle(.menu)
-            if model.film?.isSlide == true {
-                Text("反转片直接扫描，无需相纸。 ").font(.caption).foregroundStyle(.secondary)
-            } else {
-                Picker("相纸", selection: $model.options.paper) {
-                    ForEach(model.papers) { Text($0.name).tag($0.id) }
-                }.pickerStyle(.menu)
-            }
-            Picker("胶片画幅", selection: $model.options.format) {
-                Text("35 mm").tag(36.0)
-                Text("中画幅 6×6").tag(56.0)
-            }.pickerStyle(.segmented)
-            Divider()
-            control("胶片曝光", value: $model.options.filmExposure, range: -3...3, unit: " EV")
-            if model.film?.isSlide != true {
-                control("相纸亮度", value: $model.options.printBrightness, range: -2...2, unit: " EV")
-                if model.film?.monochrome != true {
-                    control("品红滤光", value: $model.options.magenta, range: -0.3...0.3)
-                    control("黄色滤光", value: $model.options.yellow, range: -0.3...0.3)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 17) {
+                HStack {
+                    Text(selectedSection.rawValue).font(.headline)
+                    Spacer()
+                    if !model.dimensions.isEmpty {
+                        Text(model.dimensions).font(.caption2).foregroundStyle(.secondary)
+                            .lineLimit(1).minimumScaleFactor(0.75)
+                    }
+                }
+                switch selectedSection {
+                case .film:
+                    Picker("胶片", selection: Binding(get: { model.options.film }, set: { model.chooseFilm($0) })) {
+                        ForEach(model.films) { Text($0.name).tag($0.id) }
+                    }.pickerStyle(.menu)
+                    if model.film?.isSlide == true {
+                        Text("反转片直接扫描，无需相纸。")
+                            .font(.caption).foregroundStyle(.secondary)
+                    } else {
+                        Picker("相纸", selection: $model.options.paper) {
+                            ForEach(model.papers) { Text($0.name).tag($0.id) }
+                        }.pickerStyle(.menu)
+                    }
+                case .exposure:
+                    control("胶片曝光", value: $model.options.filmExposure, range: -3...3, unit: " EV")
+                    if model.film?.isSlide != true {
+                        control("相纸亮度", value: $model.options.printBrightness, range: -2...2, unit: " EV")
+                    }
+                case .color:
+                    if model.film?.isSlide == true {
+                        Text("反转片直接扫描，不使用相纸滤光。")
+                            .font(.subheadline).foregroundStyle(.secondary)
+                    } else if model.film?.monochrome == true {
+                        Text("黑白相纸使用中性滤光设置。")
+                            .font(.subheadline).foregroundStyle(.secondary)
+                    } else {
+                        control("品红滤光", value: $model.options.magenta, range: -0.3...0.3)
+                        control("黄色滤光", value: $model.options.yellow, range: -0.3...0.3)
+                        control("相纸预闪", value: $model.options.preflash, range: 0...1)
+                    }
+                case .texture:
+                    control("颗粒", value: $model.options.grain, range: 0...2)
+                    control("光晕", value: $model.options.halation, range: 0...4)
+                    control("光散射", value: $model.options.scatter, range: 0...1)
+                    if model.film?.monochrome != true {
+                        control("成色剂耦合", value: $model.options.couplers, range: 0...4)
+                    }
+                    if model.film?.isSlide != true {
+                        control("相纸眩光", value: $model.options.glare, range: 0...30)
+                    }
+                case .format:
+                    Text("胶片画幅").font(.subheadline)
+                    Picker("胶片画幅", selection: $model.options.format) {
+                        Text("35 mm").tag(36.0)
+                        Text("中画幅 6×6").tag(56.0)
+                    }.pickerStyle(.segmented)
+                    Text("改变胶片模拟的画幅，不裁剪照片。")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
             }
-            control("颗粒", value: $model.options.grain, range: 0...2)
-            control("光晕", value: $model.options.halation, range: 0...4)
-            Text("胶片曝光改变底片响应；相纸亮度调整最终明暗。颗粒默认关闭，可按照片需要添加。")
-                .font(.caption).foregroundStyle(.secondary)
-            Button("重新冲印") { model.scheduleRender() }.disabled(model.busy)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20).padding(.vertical, 16)
         }
         .disabled(model.exporting || importing)
-        .padding(18).background(Color.white.opacity(0.035), in: RoundedRectangle(cornerRadius: 14))
+        .background(Color.white.opacity(0.035))
     }
 
     private func control(_ title: String, value: Binding<Double>, range: ClosedRange<Double>, unit: String = "") -> some View {

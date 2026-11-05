@@ -72,6 +72,26 @@ final class YaoYingTests: XCTestCase {
         XCTAssertEqual(delta["y_filter_neutral"] as? Double, 68)
     }
 
+    func testAdvancedFilmParametersAreSentToEngine() throws {
+        var options = RenderOptions()
+        options.scatter = 0.4
+        options.couplers = 0.7
+        options.glare = 2.0
+        options.preflash = 0.2
+        let delta = options.delta(stock: try stock(options.film))
+        XCTAssertEqual(delta["halation_scatter_amount"] as? Double, 0.4)
+        XCTAssertEqual(delta["dir_couplers_amount"] as? Double, 0.7)
+        XCTAssertEqual(delta["dir_couplers_active"] as? Bool, true)
+        XCTAssertEqual(delta["glare_amount"] as? Double, 2.0)
+        XCTAssertEqual(delta["glare_active"] as? Bool, true)
+        XCTAssertEqual(delta["preflash_exposure"] as? Double, 0.2)
+        options.couplers = 0
+        options.glare = 0
+        let disabled = options.delta(stock: try stock(options.film))
+        XCTAssertEqual(disabled["dir_couplers_active"] as? Bool, false)
+        XCTAssertEqual(disabled["glare_active"] as? Bool, false)
+    }
+
     func testSlideUsesScanPath() throws {
         let delta = RenderOptions().delta(stock: try stock("fujifilm_provia_100f"))
         XCTAssertEqual(delta["scan_film"] as? Bool, true)
