@@ -1,0 +1,83 @@
+name: YaoYing iOS cloud build
+
+# Manual only. No certificate, Apple credentials, uploads to Apple, or automatic release.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record Apple toolchain
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          xcrun --sdk iphoneos metal --version || xcodebuild -downloadComponent MetalToolchain
+          xcrun --sdk iphoneos metal --version
+          xcrun --sdk iphoneos --find metal
+          xcrun --sdk iphonesimulator --find metal
+      - name: Validate generated project
+        run: |
+          python3 ios/Tools/gen-project.py --check
+          python3 ios/Tests/check_project.py
+      - name: Compile iPhone application without signing
+        run: |
+          set -euo pipefail
+          mkdir -p ios/cloud-output
+          xcodebuild -project ios/YaoYing.xcodeproj -scheme YaoYing \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath ios/cloud-device \
+            -resultBundlePath ios/cloud-output/device-build.xcresult \
+            CODE_SIGNING_ALLOWED=NO build 2>&1 | tee ios/cloud-output/device-build.log
+      - name: Validate built resources and package unsigned IPA
+        run: |
+          set -euo pipefail
+          app=ios/cloud-device/Build/Products/Release-iphoneos/YaoYing.app
+          test -s "$app/Engine/spektrafilm.metallib"
+          test -s "$app/Engine/spektrafilm_constants.bin"
+          test -s "$app/Engine/neutral_print_filters.json"
+          test -s "$app/Engine/print_luts.json"
+          test -s "$app/Engine/profiles/kodak_portra_400.json"
+          test -s "$app/Engine/profiles/ilford_hp5_plus_400.json"
+          test -s "$app/Engine/PRODUCT_PROFILES_NOTICE.md"
+          test -s "$app/Resources/Stocks.json"
+          test -s "$app/Licenses/Application-GPL-3.0.txt"
+          test -s "$app/Licenses/Profiles-CC-BY-SA-4.0.txt"
+          test -s "$app/Licenses/metal-cpp-Apache-2.0.txt"
+          test -s "$app/Licenses/CHANGELOG.txt"
+          mkdir -p ios/cloud-package/Payload
+          ditto "$app" ios/cloud-package/Payload/YaoYing.app
+          cd ios/cloud-package
+          /usr/bin/zip -qry ../cloud-output/YaoYing-unsigned.ipa Payload
+      - name: Compile simulator app and XCTest bundle
+        run: |
+          set -euo pipefail
+          xcodebuild -project ios/YaoYing.xcodeproj -scheme YaoYing \
+            -configuration Debug -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath ios/cloud-simulator \
+            -resultBundlePath ios/cloud-output/simulator-build.xcresult \
+            CODE_SIGNING_ALLOWED=NO build-for-testing 2>&1 | tee ios/cloud-output/simulator-build.log
+      - name: Record scope of cloud checks
+        if: always()
+        run: |
+          mkdir -p ios/cloud-output
+          cat > ios/cloud-output/READ-ME.txt <<'TEXT'
+          This job compiles only. build-for-testing does not execute XCTest.
+          Metal device rendering, Photos permissions, export, memory and orientation are NOT validated here.
+          YaoYing-unsigned.ipa is unsigned. It cannot be installed directly on an iPhone.
+          Sign/install locally using your own account and a compatible tool, then perform the device checklist.
+          A failed workflow is not a passing build, even if an earlier step produced an IPA.
+          TEXT
+      - name: Save build logs and outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: YaoYing-iOS-cloud-build
+          path: ios/cloud-output/
+          if-no-files-found: error
+          retention-days: 7

@@ -1,0 +1,30 @@
+YaoYing / 耀映暗房 iOS development preview 0.1.0 — 2026-11-04
+
+Based on JamesQiu2005/SpektraLab, commit 02d82b56cf65f0f8e802a708612edc4e9a4790af.
+Source: https://github.com/JamesQiu2005/SpektraLab
+Original upstream model, profiles and LUTs: Andrea Volpato / spektrafilm
+https://github.com/andreavolpato/spektrafilm
+
+Changes in this derivative:
+- Added ios/: independent Chinese SwiftUI UI, iOS C ABI adapter, photo import,
+  render scheduling, comparison, JPEG output, add-only Photos export, credits.
+- Added deterministic Xcode project generator and iOS-specific Metal resource build.
+- Grain defaults to off; print glare off; working input linear sRGB, output sRGB.
+- Decode/export longest edge capped at 2048 pixels in this preview.
+- Original engine source and measured profile/LUT data are UNMODIFIED.
+
+Application and additions: GPL-3.0-or-later; original notices preserved.
+Profiles and LUTs: Andrea Volpato, CC BY-SA 4.0; original license shipped unchanged.
+metal-cpp: Apache-2.0; original license shipped unchanged.
+Product-specific profile credits: Engine/PRODUCT_PROFILES_NOTICE.md.
+
+This source archive is the corresponding modified source of the development
+preview, not a link to an unmodified upstream binary. If you distribute a
+built derivative, supply its complete matching source, licenses and build
+scripts alongside it, including any further changes you make.
+
+2026-11-04 review update:
+- Bounded streaming imports for Files and Photos file representations.
+- Added hosted iOS XCTest target; tests have NOT yet run on Apple platforms.
+- Added local Mac audit and manual GitHub macOS build workflow.
+- Added Windows + iPhone handoff. No cloud build was triggered in this session.
