@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import XCTest
 import UIKit
+import CoreImage
 @testable import YaoYing
 
 final class YaoYingTests: XCTestCase {
@@ -101,6 +102,64 @@ final class YaoYingTests: XCTestCase {
         XCTAssertEqual(options.delta(stock: stock)["auto_exposure"] as? Bool, true)
         options.meter = "custom"
         XCTAssertEqual(options.delta(stock: stock)["auto_exposure"] as? Bool, false)
+    }
+
+    @MainActor
+    func testRotationSwapsDimensionsAndFourTurnsRestoreThem() throws {
+        let source = try XCTUnwrap(UIImage(data: fixture())?.cgImage)
+        let context = CIContext(options: [.useSoftwareRenderer: true])
+        var options = RenderOptions()
+        options.quarterTurns = 1
+        let rotated = try DarkroomEngine.applyGeometry(source, options: options, context: context)
+        XCTAssertEqual(rotated.width, source.height)
+        XCTAssertEqual(rotated.height, source.width)
+        options.quarterTurns = 4
+        let restored = try DarkroomEngine.applyGeometry(source, options: options, context: context)
+        XCTAssertEqual(restored.width, source.width)
+        XCTAssertEqual(restored.height, source.height)
+    }
+
+    @MainActor
+    func testSquareCropAndRotationShareExpectedGeometry() throws {
+        let source = try XCTUnwrap(UIImage(data: fixture())?.cgImage)
+        let context = CIContext(options: [.useSoftwareRenderer: true])
+        var options = RenderOptions()
+        options.cropAspect = 1
+        let square = try DarkroomEngine.applyGeometry(source, options: options, context: context)
+        XCTAssertEqual(square.width, 48)
+        XCTAssertEqual(square.height, 48)
+        options.quarterTurns = 1
+        let rotated = try DarkroomEngine.applyGeometry(source, options: options, context: context)
+        XCTAssertEqual(rotated.width, 48)
+        XCTAssertEqual(rotated.height, 48)
+    }
+
+    func testHorizontalFlipReversesPixels() throws {
+        let space = try XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB))
+        let input = Data([255, 0, 0, 255, 0, 0, 255, 255])
+        let provider = try XCTUnwrap(CGDataProvider(data: input as CFData))
+        let image = try XCTUnwrap(CGImage(width: 2, height: 1, bitsPerComponent: 8,
+                                          bitsPerPixel: 32, bytesPerRow: 8, space: space,
+                                          bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue)
+                                              .union(.byteOrder32Big),
+                                          provider: provider, decode: nil, shouldInterpolate: false,
+                                          intent: .defaultIntent))
+        var options = RenderOptions()
+        options.flipHorizontal = true
+        let flipped = try DarkroomEngine.applyGeometry(image, options: options,
+                                                       context: CIContext(options: [.useSoftwareRenderer: true]))
+        var pixels = [UInt8](repeating: 0, count: 8)
+        let drawn = pixels.withUnsafeMutableBytes { bytes -> Bool in
+            guard let context = CGContext(data: bytes.baseAddress, width: 2, height: 1,
+                                          bitsPerComponent: 8, bytesPerRow: 8, space: space,
+                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue |
+                                                      CGBitmapInfo.byteOrder32Big.rawValue) else { return false }
+            context.draw(flipped, in: CGRect(x: 0, y: 0, width: 2, height: 1))
+            return true
+        }
+        XCTAssertTrue(drawn)
+        XCTAssertGreaterThan(pixels[2], pixels[0], "The left pixel must become blue")
+        XCTAssertGreaterThan(pixels[4], pixels[6], "The right pixel must become red")
     }
 
     func testSlideUsesScanPath() throws {

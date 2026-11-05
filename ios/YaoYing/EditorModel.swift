@@ -87,6 +87,7 @@ final class EditorModel: ObservableObject {
                 try Task.checkCancellation()
                 let photo = try await engine.render(id: id, options: snapshot, stock: stock)
                 guard !Task.isCancelled, requested == revision, id == imageID else { return }
+                original = UIImage(data: photo.originalJPEG)
                 developed = UIImage(data: photo.jpeg)
                 jpeg = photo.jpeg
                 renderedOptions = snapshot

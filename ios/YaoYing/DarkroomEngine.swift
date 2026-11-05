@@ -7,6 +7,7 @@ import UniformTypeIdentifiers
 
 struct RenderedPhoto: Sendable {
     let jpeg: Data
+    let originalJPEG: Data
     let width: Int
     let height: Int
 }
@@ -126,8 +127,40 @@ actor DarkroomEngine {
                                       provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent) else {
                 throw DarkroomError.message("无法读取冲印结果。")
             }
-            return RenderedPhoto(jpeg: try encode(image), width: width, height: height)
+            // Apply the same output geometry to the rendered and original views.
+            let transformed = try Self.applyGeometry(image, options: options, context: context)
+            let transformedOriginal = try Self.applyGeometry(source, options: options, context: context)
+            return RenderedPhoto(jpeg: try encode(transformed), originalJPEG: try encode(transformedOriginal),
+                                 width: transformed.width, height: transformed.height)
         }
+    }
+
+    static func applyGeometry(_ image: CGImage, options: RenderOptions, context: CIContext) throws -> CGImage {
+        let turns = ((options.quarterTurns % 4) + 4) % 4
+        if turns == 0 && !options.flipHorizontal && !options.flipVertical && options.cropAspect == 0 { return image }
+        var result = CIImage(cgImage: image)
+        // Match the editor order: rotate first, then flip in output coordinates.
+        if turns > 0 {
+            let orientation: CGImagePropertyOrientation = turns == 1 ? .right : (turns == 2 ? .down : .left)
+            result = result.oriented(orientation)
+        }
+        if options.flipHorizontal { result = result.oriented(.upMirrored) }
+        if options.flipVertical { result = result.oriented(.downMirrored) }
+        if options.cropAspect > 0 {
+            let extent = result.extent
+            let ratio = CGFloat(options.cropAspect)
+            let aspect = extent.width >= extent.height ? ratio : 1 / ratio
+            let width = min(extent.width, extent.height * aspect)
+            let height = min(extent.height, extent.width / aspect)
+            let crop = CGRect(x: extent.midX - width / 2, y: extent.midY - height / 2,
+                              width: width, height: height).integral.intersection(extent)
+            result = result.cropped(to: crop)
+        }
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let transformed = context.createCGImage(result, from: result.extent, format: .RGBA8, colorSpace: space) else {
+            throw DarkroomError.message("无法调整照片方向。")
+        }
+        return transformed
     }
 
     private func failure(_ handle: OpaquePointer) -> DarkroomError {

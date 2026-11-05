@@ -73,6 +73,9 @@ jobs:
             -only-testing:YaoYingTests/YaoYingTests/testCopiedAppBundleSupportsSigningPreparation \
             -only-testing:YaoYingTests/YaoYingTests/testAdvancedFilmParametersAreSentToEngine \
             -only-testing:YaoYingTests/YaoYingTests/testMeterSelectionCanDisableAutomaticExposure \
+            -only-testing:YaoYingTests/YaoYingTests/testRotationSwapsDimensionsAndFourTurnsRestoreThem \
+            -only-testing:YaoYingTests/YaoYingTests/testHorizontalFlipReversesPixels \
+            -only-testing:YaoYingTests/YaoYingTests/testSquareCropAndRotationShareExpectedGeometry \
             CODE_SIGNING_ALLOWED=NO test 2>&1 | tee ios/cloud-output/bundle-probe.log
       - name: Record scope of cloud checks
         if: always()

@@ -236,7 +236,25 @@ struct EditorView: View {
                         Text("35 mm").tag(36.0)
                         Text("中画幅 6×6").tag(56.0)
                     }.pickerStyle(.segmented)
-                    Text("改变胶片模拟的画幅，不裁剪照片。")
+                    Picker("裁剪比例", selection: $model.options.cropAspect) {
+                        Text("原始").tag(0.0)
+                        Text("1:1").tag(1.0)
+                        Text("3:2").tag(1.5)
+                        Text("4:3").tag(4.0 / 3.0)
+                        Text("16:9").tag(16.0 / 9.0)
+                    }.pickerStyle(.menu)
+                    HStack(spacing: 20) {
+                        Button { model.options.quarterTurns = (model.options.quarterTurns + 1) % 4 } label: {
+                            Label("旋转", systemImage: "rotate.right")
+                        }
+                        Button { model.options.flipHorizontal.toggle() } label: {
+                            Label("水平翻转", systemImage: "arrow.left.and.right.righttriangle.left.righttriangle.right")
+                        }
+                        Button { model.options.flipVertical.toggle() } label: {
+                            Label("垂直翻转", systemImage: "arrow.up.and.down")
+                        }
+                    }.font(.caption)
+                    Text("胶片画幅影响模拟；裁剪、旋转和翻转同时用于预览与导出。")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }

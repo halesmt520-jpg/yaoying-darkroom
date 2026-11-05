@@ -28,6 +28,11 @@ struct RenderOptions: Codable, Equatable, Sendable {
     var glare = 0.0
     var preflash = 0.0
     var format = 36.0
+    var quarterTurns = 0
+    var flipHorizontal = false
+    var flipVertical = false
+    // Zero keeps the full frame; otherwise use the long-edge / short-edge ratio.
+    var cropAspect = 0.0
 
     func delta(stock: Stock) -> [String: Any] {
         var wireMeter = meter
