@@ -223,9 +223,12 @@ struct EditorView: View {
                 case .texture:
                     control("颗粒", value: $model.options.grain, range: 0...2)
                     control("光晕", value: $model.options.halation, range: 0...4)
+                    Toggle("移除防光晕层", isOn: $model.options.antihalationRemoved)
+                    control("光晕高光增强", value: $model.options.highlightBoost, range: 0...8, unit: " EV")
+                    control("高光余量", value: $model.options.highlightHeadroom, range: 0...8, unit: " EV")
                     control("光散射", value: $model.options.scatter, range: 0...1)
                     if model.film?.monochrome != true {
-                        control("成色剂耦合", value: $model.options.couplers, range: 0...4)
+                        control("成色剂耦合", value: $model.options.couplers, range: 0...1.5)
                     }
                     if model.film?.isSlide != true {
                         control("相纸眩光", value: $model.options.glare, range: 0...30)

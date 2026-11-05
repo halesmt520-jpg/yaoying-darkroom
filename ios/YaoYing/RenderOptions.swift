@@ -23,6 +23,9 @@ struct RenderOptions: Codable, Equatable, Sendable {
     var yellow = 0.0
     var grain = 0.0
     var halation = 1.0
+    var antihalationRemoved = false
+    var highlightBoost = 0.0
+    var highlightHeadroom = 4.0
     var scatter = 1.0
     var couplers = 1.0
     var glare = 0.0
@@ -47,6 +50,9 @@ struct RenderOptions: Codable, Equatable, Sendable {
             "m_filter_shift": magenta, "y_filter_shift": yellow,
             "grain_active": grain > 0, "grain_amount": grain,
             "halation_active": halation > 0, "halation_amount": halation,
+            "antihalation_removed": antihalationRemoved,
+            "halation_boost_ev": highlightBoost,
+            "halation_headroom_ev": highlightHeadroom,
             "halation_scatter_amount": scatter,
             "dir_couplers_active": couplers > 0, "dir_couplers_amount": couplers,
             "preflash_exposure": preflash,

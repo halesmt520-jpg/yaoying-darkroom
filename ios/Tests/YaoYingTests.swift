@@ -79,6 +79,9 @@ final class YaoYingTests: XCTestCase {
         options.couplers = 0.7
         options.glare = 2.0
         options.preflash = 0.2
+        options.antihalationRemoved = true
+        options.highlightBoost = 2.0
+        options.highlightHeadroom = 3.0
         let delta = options.delta(stock: try stock(options.film))
         XCTAssertEqual(delta["halation_scatter_amount"] as? Double, 0.4)
         XCTAssertEqual(delta["dir_couplers_amount"] as? Double, 0.7)
@@ -86,6 +89,9 @@ final class YaoYingTests: XCTestCase {
         XCTAssertEqual(delta["glare_amount"] as? Double, 2.0)
         XCTAssertEqual(delta["glare_active"] as? Bool, true)
         XCTAssertEqual(delta["preflash_exposure"] as? Double, 0.2)
+        XCTAssertEqual(delta["antihalation_removed"] as? Bool, true)
+        XCTAssertEqual(delta["halation_boost_ev"] as? Double, 2.0)
+        XCTAssertEqual(delta["halation_headroom_ev"] as? Double, 3.0)
         options.couplers = 0
         options.glare = 0
         let disabled = options.delta(stock: try stock(options.film))
