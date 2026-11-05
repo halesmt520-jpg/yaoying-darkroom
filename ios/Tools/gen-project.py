@@ -51,7 +51,7 @@ def generate():
         ref = add('file:' + relative, '{isa = PBXFileReference; lastKnownFileType = '+kind+'; path = '+quote(relative)+'; sourceTree = SOURCE_ROOT;}')
         file_ids.append(ref)
         build_ids.append(add('build:' + relative, '{isa = PBXBuildFile; fileRef = '+ref+';}'))
-    resource = add('Resources', '{isa = PBXFileReference; lastKnownFileType = folder; path = YaoYing/Resources; sourceTree = SOURCE_ROOT;}')
+    resource = add('Resources', '{isa = PBXFileReference; lastKnownFileType = text.json; path = YaoYing/Resources/Stocks.json; sourceTree = SOURCE_ROOT;}')
     resource_build = add('ResourcesBuild', '{isa = PBXBuildFile; fileRef = '+resource+';}')
     product = add('product', '{isa = PBXFileReference; explicitFileType = wrapper.application; path = YaoYing.app; sourceTree = BUILT_PRODUCTS_DIR;}')
     products = add('products', '{isa = PBXGroup; name = Products; children = ('+product+',); sourceTree = "<group>";}')

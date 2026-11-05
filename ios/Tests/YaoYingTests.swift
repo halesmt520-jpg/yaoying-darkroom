@@ -22,7 +22,7 @@ final class YaoYingTests: XCTestCase {
 
     private func stock(_ id: String) throws -> Stock {
         let app = Bundle(for: EditorModel.self)
-        let url = try XCTUnwrap(app.url(forResource: "Stocks", withExtension: "json", subdirectory: "Resources"))
+        let url = try XCTUnwrap(app.url(forResource: "Stocks", withExtension: "json"))
         let stocks = try JSONDecoder().decode([Stock].self, from: Data(contentsOf: url))
         return try XCTUnwrap(stocks.first { $0.id == id })
     }

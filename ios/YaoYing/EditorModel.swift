@@ -32,7 +32,7 @@ final class EditorModel: ObservableObject {
 
     init() {
         do {
-            guard let url = Bundle.main.url(forResource: "Stocks", withExtension: "json", subdirectory: "Resources") else {
+            guard let url = Bundle.main.url(forResource: "Stocks", withExtension: "json") else {
                 throw DarkroomError.message("找不到胶片目录。")
             }
             stocks = try JSONDecoder().decode([Stock].self, from: Data(contentsOf: url))

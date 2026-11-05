@@ -51,7 +51,7 @@
 7E514F592040936417DDB1DF = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = "../engine/src/pipeline/pipeline.cpp"; sourceTree = SOURCE_ROOT;};
 7E6F9E27328E572BC146A2AF = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = "../engine/src/core/cam16.cpp"; sourceTree = SOURCE_ROOT;};
 7E85D4A68785761E1DBB22D8 = {isa = PBXContainerItemProxy; containerPortal = 98F54143AB4E86B28C3AFEE0; proxyType = 1; remoteGlobalIDString = 0E8A3AD980EC179856012B7E; remoteInfo = YaoYing;};
-87DF60DE337FB58864343E39 = {isa = PBXFileReference; lastKnownFileType = folder; path = YaoYing/Resources; sourceTree = SOURCE_ROOT;};
+87DF60DE337FB58864343E39 = {isa = PBXFileReference; lastKnownFileType = text.json; path = YaoYing/Resources/Stocks.json; sourceTree = SOURCE_ROOT;};
 8A8E98F418AE5CA81817609A = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = "../engine/src/core/params.cpp"; sourceTree = SOURCE_ROOT;};
 8C782CDECFB203672CC7ADCE = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "YaoYing/PhotoImport.swift"; sourceTree = SOURCE_ROOT;};
 90061A5F4E19D1411B425E01 = {isa = XCConfigurationList; buildConfigurations = (AA60E62D3E7BAEF305ADABEA,3D553B551D2688E2E7A15153,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};

@@ -45,7 +45,7 @@ jobs:
           test -s "$app/Engine/profiles/kodak_portra_400.json"
           test -s "$app/Engine/profiles/ilford_hp5_plus_400.json"
           test -s "$app/Engine/PRODUCT_PROFILES_NOTICE.md"
-          test -s "$app/Resources/Stocks.json"
+          test -s "$app/Stocks.json"
           test -s "$app/Licenses/Application-GPL-3.0.txt"
           test -s "$app/Licenses/Profiles-CC-BY-SA-4.0.txt"
           test -s "$app/Licenses/metal-cpp-Apache-2.0.txt"
