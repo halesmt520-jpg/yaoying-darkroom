@@ -27,6 +27,24 @@ final class YaoYingTests: XCTestCase {
         return try XCTUnwrap(stocks.first { $0.id == id })
     }
 
+    func testCopiedAppBundleSupportsSigningPreparation() throws {
+        let source = Bundle.main.bundleURL
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let copied = root.appendingPathComponent("App.app")
+        try FileManager.default.copyItem(at: source, to: copied)
+        let bundle = try XCTUnwrap(Bundle(url: copied))
+        XCTAssertEqual(bundle.bundleIdentifier, "com.changyaoyu.yaoying.darkroom")
+        if let plugins = bundle.builtInPlugInsURL, FileManager.default.fileExists(atPath: plugins.path) {
+            let entries = try FileManager.default.contentsOfDirectory(at: plugins, includingPropertiesForKeys: nil)
+            print("SIGNING_PROBE plugins=\(plugins.path) entries=\(entries.map(\.lastPathComponent))")
+            for entry in entries {
+                XCTAssertNotNil(Bundle(url: entry), "AltStore treats each plugin entry as a bundle: \(entry.lastPathComponent)")
+            }
+        } else { print("SIGNING_PROBE no plugin directory") }
+    }
+
     func testImportRejectsOversizeWithoutReadingWholeFile() throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: url) }
