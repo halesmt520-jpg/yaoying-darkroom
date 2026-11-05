@@ -99,6 +99,7 @@ def generate():
             'IPHONEOS_DEPLOYMENT_TARGET': '17.0', 'TARGETED_DEVICE_FAMILY': '1,2',
             'SWIFT_VERSION': '5.0', 'SWIFT_STRICT_CONCURRENCY': 'targeted',
             'GENERATE_INFOPLIST_FILE': 'YES', 'CODE_SIGN_STYLE': 'Automatic',
+            'HEADER_SEARCH_PATHS': '$(inherited) $(SRCROOT)/../engine/include',
             'TEST_HOST': '$(BUILT_PRODUCTS_DIR)/YaoYing.app/YaoYing', 'BUNDLE_LOADER': '$(TEST_HOST)',
             'SWIFT_OPTIMIZATION_LEVEL': '-Onone' if name == 'Debug' else '-O'
         }
